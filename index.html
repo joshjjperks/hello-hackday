@@ -1,0 +1,301 @@
+<title>Bubble Hello World</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Baloo+2:wght@800&family=Bungee&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: one column — black header slab, bordered canvas slab, raw control strip underneath. */
+:root{
+  --paper:#E8E3D6;      /* concrete paper */
+  --ink:#0B0B0B;        /* everything is outlined in this */
+  --acid:#FFE800;       /* primary button */
+  --blue:#0047FF;       /* secondary button */
+  --slab:#FFFFFF;       /* letter interiors */
+  --dim:#6B6657;        /* captions */
+  --font-ui:'Space Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --font-display:'Archivo Black','Arial Black',Impact,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-ui);-webkit-text-size-adjust:100%}
+.shell{
+  max-width:1100px;margin-inline:auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:clamp(16px,4vw,36px);
+  display:flex;flex-direction:column;gap:clamp(14px,2.4vw,22px);
+}
+header{background:var(--ink);border:5px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:clamp(12px,3vw,20px)}
+h1{font-family:var(--font-display);color:var(--acid);margin:0;line-height:.95;
+   font-size:clamp(28px,8.5vw,64px);letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance}
+header p{margin:10px 0 0;color:#fff;font-size:clamp(11px,2.6vw,13px);text-transform:uppercase;letter-spacing:.12em}
+.frame{position:relative;width:100%;aspect-ratio:8/5;background:var(--slab);
+       border:5px solid var(--ink);box-shadow:12px 12px 0 var(--ink);touch-action:none;overflow:hidden}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;top:0;left:0;background:var(--ink);color:var(--acid);font-weight:700;
+     font-size:clamp(10px,2.3vw,12px);letter-spacing:.14em;padding:7px 12px;text-transform:uppercase;pointer-events:none}
+.strip{display:flex;flex-wrap:wrap;gap:clamp(10px,2vw,16px);align-items:center;justify-content:space-between}
+.group{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);width:100%}
+.sw{width:clamp(34px,7.5vw,44px);aspect-ratio:1;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
+    padding:0;cursor:pointer;display:block}
+.sw[aria-pressed="true"]{transform:translate(5px,5px);box-shadow:none}
+.sw.erase{background:var(--slab) linear-gradient(135deg,transparent 44%,#FF2E88 44%,#FF2E88 56%,transparent 56%)}
+.brush{font:700 12px/1 var(--font-ui);width:clamp(34px,7.5vw,44px);aspect-ratio:1;background:var(--slab);
+       border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);cursor:pointer;text-transform:uppercase}
+.brush[aria-pressed="true"]{background:var(--ink);color:var(--acid);transform:translate(5px,5px);box-shadow:none}
+.btn{font:700 clamp(12px,2.7vw,15px)/1 var(--font-ui);text-transform:uppercase;letter-spacing:.1em;
+     padding:15px 18px;border:4px solid var(--ink);background:var(--acid);color:var(--ink);
+     box-shadow:7px 7px 0 var(--ink);cursor:pointer}
+.btn.alt{background:var(--blue);color:#fff}
+.btn:active{transform:translate(7px,7px);box-shadow:none}
+:is(.btn,.sw,.brush):focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+footer{font-size:clamp(10px,2.4vw,12px);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+       border-top:4px solid var(--ink);padding-top:12px}
+footer b{color:var(--ink)}
+@media (max-width:520px){
+  header,.frame{box-shadow:7px 7px 0 var(--ink)}
+  .btn{flex:1 1 100%;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="shell">
+  <header>
+    <h1>Hello World</h1>
+    <p>Bubble letters &middot; drag to colour them in</p>
+  </header>
+
+  <div class="frame" id="frame">
+    <canvas id="base" width="1600" height="1000" aria-hidden="true"></canvas>
+    <canvas id="paint" width="1600" height="1000" role="img" aria-label="Colouring area: the words hello world drawn as bubble letters. Drag across them to fill them with colour."></canvas>
+    <span class="tag" id="tag">Template 01</span>
+  </div>
+
+  <div class="strip">
+    <div class="group" id="palette"><span class="label">Colour</span></div>
+    <div class="group"><span class="label">Brush</span>
+      <button class="brush" data-size="26" aria-pressed="false" type="button">S</button>
+      <button class="brush" data-size="62" aria-pressed="true" type="button">M</button>
+      <button class="brush" data-size="130" aria-pressed="false" type="button">L</button>
+    </div>
+    <div class="group">
+      <button class="btn" id="reset" type="button">Reset</button>
+      <button class="btn alt" id="swap" type="button">Switch template</button>
+    </div>
+  </div>
+
+  <footer>Keys: <b>R</b> reset &middot; <b>T</b> switch template &middot; <b>1&ndash;8</b> pick colour &middot; <b>E</b> eraser</footer>
+</div>
+
+<script>
+(function(){
+  var W = 1600, H = 1000, MARGIN = 86;
+  var base = document.getElementById('base'), bctx = base.getContext('2d');
+  var paint = document.getElementById('paint'), pctx = paint.getContext('2d');
+  var mask = document.createElement('canvas'); mask.width = W; mask.height = H;
+  var mctx = mask.getContext('2d');
+  var frame = document.getElementById('frame'), tag = document.getElementById('tag');
+
+  var COLOURS = [
+    ['#FF4D00','Orange'], ['#FFD400','Yellow'], ['#00C27A','Green'], ['#0047FF','Blue'],
+    ['#00D2FF','Cyan'],   ['#FF2E88','Pink'],   ['#7A3DFF','Violet'], ['#0B0B0B','Black']
+  ];
+
+  var TEMPLATES = [
+    { name:'Slab',  lines:['HELLO','WORLD'], font:'900 {s}px "Archivo Black","Arial Black",Impact,sans-serif',
+      spacing:'0px', lh:1.04, bubble:0.085, ring:0.030, bg:'#E8E3D6', pattern:'grid' },
+    { name:'Round', lines:['hello','world'], font:'800 {s}px "Baloo 2",Verdana,sans-serif',
+      spacing:'-6px', lh:0.92, bubble:0.115, ring:0.034, bg:'#DCE7E3', pattern:'dots' },
+    { name:'Strip', lines:['HELLO WORLD'],  font:'400 {s}px "Bungee","Arial Black",Impact,sans-serif',
+      spacing:'3px', lh:1.0, bubble:0.075, ring:0.028, bg:'#EADFEA', pattern:'bars' }
+  ];
+
+  var ti = 0, colour = COLOURS[0][0], brush = 62, drawing = false, last = null;
+
+  function fit(t){
+    var probe = 300, size = probe, widest = 0, i;
+    mctx.save();
+    mctx.font = t.font.replace('{s}', probe); mctx.letterSpacing = t.spacing;
+    for (i = 0; i < t.lines.length; i++) widest = Math.max(widest, mctx.measureText(t.lines[i]).width);
+    mctx.restore();
+    if (widest > 0) size = probe * (W - MARGIN * 2) / widest;
+    var maxH = (H - MARGIN * 2) / (t.lines.length * t.lh);
+    return Math.min(size, maxH);
+  }
+
+  function shape(ctx, t, size, lineWidth, style){
+    ctx.save();
+    ctx.font = t.font.replace('{s}', size);
+    ctx.letterSpacing = t.spacing;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.fillStyle = style; ctx.strokeStyle = style; ctx.lineWidth = lineWidth;
+    var step = size * t.lh, top = H / 2 - step * (t.lines.length - 1) / 2;
+    for (var i = 0; i < t.lines.length; i++){
+      var y = top + step * i;
+      if (lineWidth > 0) ctx.strokeText(t.lines[i], W / 2, y);
+      ctx.fillText(t.lines[i], W / 2, y);
+    }
+    ctx.restore();
+  }
+
+  function pattern(t){
+    bctx.save();
+    bctx.strokeStyle = 'rgba(11,11,11,.13)'; bctx.fillStyle = 'rgba(11,11,11,.13)';
+    var x, y;
+    if (t.pattern === 'grid'){
+      bctx.lineWidth = 3;
+      for (x = 0; x <= W; x += 80){ bctx.beginPath(); bctx.moveTo(x, 0); bctx.lineTo(x, H); bctx.stroke(); }
+      for (y = 0; y <= H; y += 80){ bctx.beginPath(); bctx.moveTo(0, y); bctx.lineTo(W, y); bctx.stroke(); }
+    } else if (t.pattern === 'dots'){
+      for (y = 45; y < H; y += 90) for (x = 45; x < W; x += 90){
+        bctx.beginPath(); bctx.arc(x, y, 8, 0, Math.PI * 2); bctx.fill();
+      }
+    } else {
+      bctx.lineWidth = 26;
+      for (x = -H; x < W + H; x += 110){ bctx.beginPath(); bctx.moveTo(x, 0); bctx.lineTo(x + H, H); bctx.stroke(); }
+    }
+    bctx.restore();
+  }
+
+  function build(keep){
+    var t = TEMPLATES[ti], size = fit(t);
+    var inner = size * t.bubble, outer = inner + size * t.ring * 2;
+
+    bctx.clearRect(0, 0, W, H);
+    bctx.fillStyle = t.bg; bctx.fillRect(0, 0, W, H);
+    pattern(t);
+    shape(bctx, t, size, outer, '#0B0B0B');
+    shape(bctx, t, size, inner, '#FFFFFF');
+
+    mctx.clearRect(0, 0, W, H);
+    shape(mctx, t, size, inner, '#FFFFFF');
+
+    if (!keep) pctx.clearRect(0, 0, W, H);
+    tag.textContent = 'Template 0' + (ti + 1) + ' / ' + t.name;
+  }
+
+  function toCanvas(e){
+    var r = frame.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+  }
+
+  function stroke(a, b){
+    pctx.save();
+    pctx.lineWidth = brush; pctx.lineCap = 'round'; pctx.lineJoin = 'round';
+    if (colour === 'erase'){ pctx.globalCompositeOperation = 'destination-out'; pctx.strokeStyle = '#000'; }
+    else pctx.strokeStyle = colour;
+    pctx.beginPath(); pctx.moveTo(a.x, a.y); pctx.lineTo(b.x, b.y); pctx.stroke();
+    pctx.restore();
+
+    if (colour !== 'erase'){
+      var pad = brush / 2 + 6;
+      pctx.save();
+      pctx.beginPath();
+      pctx.rect(Math.min(a.x, b.x) - pad, Math.min(a.y, b.y) - pad,
+                Math.abs(b.x - a.x) + pad * 2, Math.abs(b.y - a.y) + pad * 2);
+      pctx.clip();
+      pctx.globalCompositeOperation = 'destination-in';
+      pctx.drawImage(mask, 0, 0);
+      pctx.restore();
+    }
+  }
+
+  frame.addEventListener('pointerdown', function(e){
+    drawing = true; last = toCanvas(e); stroke(last, last);
+    if (frame.setPointerCapture) frame.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  frame.addEventListener('pointermove', function(e){
+    if (!drawing) return;
+    var p = toCanvas(e); stroke(last, p); last = p;
+  });
+  function stop(){ drawing = false; last = null; }
+  frame.addEventListener('pointerup', stop);
+  frame.addEventListener('pointercancel', stop);
+  frame.addEventListener('pointerleave', stop);
+
+  function cursor(){
+    var scale = frame.clientWidth / W || 0.5;
+    var d = Math.max(12, Math.min(104, brush * scale));
+    var s = d + 8, c = d / 2;
+    var fill = colour === 'erase' ? 'none' : colour;
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + s + "' height='" + s + "'>" +
+      "<circle cx='" + (s / 2) + "' cy='" + (s / 2) + "' r='" + c + "' fill='" + fill +
+      "' fill-opacity='.4' stroke='#0B0B0B' stroke-width='3'/></svg>";
+    frame.style.cursor = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") ' +
+      Math.round(s / 2) + ' ' + Math.round(s / 2) + ', crosshair';
+  }
+
+  var palette = document.getElementById('palette');
+  function pick(value, btn){
+    colour = value;
+    var all = palette.querySelectorAll('.sw');
+    for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', all[i] === btn ? 'true' : 'false');
+    cursor();
+  }
+  var swatches = [];
+  COLOURS.forEach(function(c, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'sw'; b.style.background = c[0];
+    b.setAttribute('aria-label', c[1]); b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.addEventListener('click', function(){ pick(c[0], b); });
+    palette.appendChild(b); swatches.push(b);
+  });
+  var eraser = document.createElement('button');
+  eraser.type = 'button'; eraser.className = 'sw erase';
+  eraser.setAttribute('aria-label', 'Eraser'); eraser.setAttribute('aria-pressed', 'false');
+  eraser.addEventListener('click', function(){ pick('erase', eraser); });
+  palette.appendChild(eraser);
+
+  var brushes = document.querySelectorAll('.brush');
+  for (var i = 0; i < brushes.length; i++) (function(btn){
+    btn.addEventListener('click', function(){
+      brush = +btn.dataset.size;
+      for (var j = 0; j < brushes.length; j++) brushes[j].setAttribute('aria-pressed', brushes[j] === btn ? 'true' : 'false');
+      cursor();
+    });
+  })(brushes[i]);
+
+  document.getElementById('reset').addEventListener('click', function(){ pctx.clearRect(0, 0, W, H); });
+  document.getElementById('swap').addEventListener('click', function(){
+    ti = (ti + 1) % TEMPLATES.length; build(false);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    var k = e.key.toLowerCase();
+    if (k === 'r') pctx.clearRect(0, 0, W, H);
+    else if (k === 't'){ ti = (ti + 1) % TEMPLATES.length; build(false); }
+    else if (k === 'e') eraser.click();
+    else if (k >= '1' && k <= '8') swatches[+k - 1].click();
+  });
+
+  if (window.ResizeObserver) new ResizeObserver(cursor).observe(frame);
+
+  function start(saved){
+    if (saved && typeof saved.t === 'number') ti = saved.t % TEMPLATES.length;
+    build(false);
+    cursor();
+    if (saved && saved.img){
+      var img = new Image();
+      img.onload = function(){ pctx.drawImage(img, 0, 0, W, H); };
+      img.src = saved.img;
+    }
+  }
+
+  function boot(saved){
+    start(saved);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ build(true); });
+  }
+
+  if (window.claude && window.claude.hot){
+    try {
+      window.claude.hot.snapshot(function(){
+        return { t: ti, img: paint.toDataURL('image/png') };
+      });
+    } catch (err) {}
+  }
+  if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot);
+  else boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
+})();
+</script>
